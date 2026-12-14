@@ -1,3 +1,4 @@
+
 package com.lms.util;
 
 import java.sql.Connection;
@@ -5,22 +6,27 @@ import java.sql.DriverManager;
 import java.sql.SQLException;
 
 public class DbUtil {
-	
-	private static final String url = "jdbc:mysql://localhost:3306/library_db?allowPublicKeyRetrieval=true&useSSL=false";
-	private static final String username = "root";
-	private static final String password = "Reebokms@07";
-	
-	static {
-		try {
-			Class.forName("com.mysql.cj.jdbc.Driver");
-		} catch (ClassNotFoundException e) {
-			e.printStackTrace();
-		}
-	}
-	
-	
-	public static Connection getConnection() throws SQLException {
-		return DriverManager.getConnection(url, username, password);
-	}
-	
+
+    private static final String URL = System.getenv("DB_URL");
+    private static final String USERNAME = System.getenv("DB_USERNAME");
+    private static final String PASSWORD = System.getenv("DB_PASSWORD");
+
+    static {
+        try {
+            Class.forName("com.mysql.cj.jdbc.Driver");
+        } catch (ClassNotFoundException e) {
+            throw new RuntimeException("MySQL JDBC Driver not found", e);
+        }
+    }
+
+    public static Connection getConnection() throws SQLException {
+
+        if (URL == null || USERNAME == null || PASSWORD == null) {
+            throw new IllegalStateException(
+                "Database environment variables are not configured"
+            );
+        }
+
+        return DriverManager.getConnection(URL, USERNAME, PASSWORD);
+    }
 }
